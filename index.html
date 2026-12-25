@@ -4,7 +4,67 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#084d9a">
 <title>综合素质评价查询</title>
-<link rel="stylesheet" href="query.css"><script src="query.js" defer></script>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#172f50;background:#f3f6fb}
+[hidden]{display:none!important}
+body,h1,h2,p,dl,dd{margin:0}
+body{min-height:100vh;display:flex;flex-direction:column}
+.wrap{width:min(860px,92%);margin-inline:auto}
+header{background:linear-gradient(103deg,#073e86,#0755ac 65%,#1168bd);color:#fff}
+.brand,.head,.identity,dialog div{display:flex;align-items:center}
+.brand{height:58px;gap:10px}
+.brand strong{font-size:18px;letter-spacing:1px;font-weight:600}
+main.wrap{padding:40px 0 36px;flex:1}
+.paper{background:#fff;border-radius:8px;border:1px solid #e0e9f5;box-shadow:0 4px 20px #123c760e;padding:24px 28px;margin-bottom:18px}
+.entry-card{max-width:460px;margin:28px auto 0;padding:32px 30px}
+.entry-card h1{font-size:22px;color:#083f88;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.entry-card h1:before{content:"";width:4px;height:20px;background:#1066c4;border-radius:2px}
+input,button{font:inherit;border-radius:6px}
+input{height:48px;width:100%;border:1px solid #bbcce0;padding:0 14px;color:#172f50;background:#fff}
+input::placeholder{color:#8c9cb0}
+:focus-visible{outline:3px solid #89bcff;outline-offset:2px}
+button{color:#075ab1;border:1px solid #abc8e8;background:#fff;padding:6px 14px;font-size:14px;cursor:pointer}
+button:hover{background:#eef6ff}
+button:disabled{opacity:.65;cursor:wait}
+button.primary{background:#095fb9;color:#fff;width:100%;height:48px;font-size:16px;margin-top:16px;letter-spacing:2px;border:0;font-weight:600}
+button.primary:hover{background:#004f9f}
+[role=alert]:not(:empty){margin-top:12px;color:#a1272e;font-size:14px}
+.head{gap:10px;justify-content:space-between;border-bottom:1px solid #e7edf5;padding-bottom:14px;margin-bottom:16px}
+h2{font-size:18px;display:flex;align-items:center;gap:9px;color:#0c3b7a}
+h2:before{content:"";width:4px;height:17px;background:#1066c4;border-radius:2px}
+.head span{color:#5a7290;font-size:14px}
+.identity{gap:12px;flex-wrap:wrap}
+.identity strong{font-size:22px;overflow-wrap:anywhere}
+.identity b{font-size:13px;background:#e9f3ff;color:#0758a4;padding:2px 10px;border-radius:4px;font-weight:600}
+.identity b.done{background:#e5f6ef;color:#12754e}
+dl{border:1px solid #dee8f5;border-radius:6px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+dl div{display:flex;align-items:center;min-width:0}
+dt{padding:12px 14px;background:#f2f7fd;color:#455d7c;white-space:nowrap;align-self:stretch;display:flex;align-items:center}
+dd{padding:8px 14px;flex:1;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#modules{margin-top:14px;font-size:14px;color:#355070}
+#modules:empty{display:none}
+.meta{margin-top:10px;font-size:13px;color:#6c829c}
+#photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:14px}
+#photos button{padding:0;text-align:left;overflow:hidden;border-color:#dae6f2;color:#173a60}
+#photos img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#ebf1f8}
+#photos b,#photos small{display:block;padding:8px 10px 0}
+#photos small{padding:2px 10px 9px;color:#5c7696;font-size:12px}
+dialog{padding:14px;width:min(1080px,96vw);border:none;border-radius:8px}
+dialog::backdrop{background:#081a32c2}
+dialog div{justify-content:space-between;margin-bottom:10px}
+dialog img{display:block;width:100%;max-height:78dvh;object-fit:contain}
+@media(max-width:640px){
+ .brand{height:52px}.brand strong{font-size:16px}.brand svg{width:26px;height:26px}
+ main.wrap{padding:20px 0 24px}
+ .paper,.entry-card{padding:20px 16px;margin-top:8px}
+ .entry-card h1{font-size:19px;margin-bottom:16px}
+ dl{grid-template-columns:1fr}dl div+div{border-top:1px solid #dee8f5}
+ dt,dd{font-size:14px}
+ #photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #photos b{font-size:13px}#photos small{font-size:11px}#photos b,#photos small{padding-inline:8px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -21,7 +81,7 @@
  <section id="entry" class="paper entry-card">
   <h1>学生信息查询</h1>
   <form id="lookup" autocomplete="off">
-   <input id="studentName" aria-label="学生姓名" placeholder="请输入姓名" maxlength="64" autocomplete="off" required>
+   <input id="studentName" aria-label="学生姓名" placeholder="请输入姓名" maxlength="64" autocomplete="off" autofocus required>
    <button class="primary" id="submit">查询</button>
    <div id="message" role="alert"></div>
   </form>
@@ -46,4 +106,114 @@
  </section>
 </main>
 <dialog id="viewer"><div><b id="caption"></b><button id="dismiss">关闭</button></div><img id="detail" alt="反馈图"></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const SLOT_PREFIX="gzzp-name-slot-v1|";
+const KEY_SALT=enc.encode("gzzp-portal-v2-salt");
+let active=null,maskTimer,loading=false,epoch=0,blobUrls=[];
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+function clearUrls(){for(const u of blobUrls)URL.revokeObjectURL(u);blobUrls=[];}
+function mask(){
+ clearTimeout(maskTimer);
+ $("password").textContent=active?.password?"••••••••":"未同步";
+ $("reveal").hidden=!active?.password;
+ $("reveal").textContent="查看";
+}
+function end(msg=""){
+ epoch++;active=null;loading=false;clearUrls();
+ $("viewer").close();$("detail").removeAttribute("src");
+ for(const id of ["person","username","state","photos","modules","photoCount","caption","asof"])$(id).replaceChildren();
+ mask();$("lookup").reset();$("submit").disabled=false;$("submit").textContent="查询";
+ $("result").hidden=true;$("entry").hidden=false;$("message").textContent=msg;
+}
+function show(data){
+ active=data;mask();
+ $("person").textContent=data.name;
+ $("username").textContent=data.username||"—";
+ $("state").textContent=data.state;
+ $("state").classList.toggle("done",data.state==="已完成");
+ $("modules").textContent=data.modules.length?"已完成："+data.modules.join("、"):"";
+ $("asof").textContent="同步于 "+data.updated;
+ $("photoCount").textContent=data.images.length+" 张";
+ const box=$("photos");box.replaceChildren();
+ if(!data.images.length)box.textContent="暂无反馈图";
+ for(const photo of data.images){
+  const btn=document.createElement("button");
+  const img=document.createElement("img");
+  img.alt=photo.stage;img.src=photo.src;img.loading="lazy";img.decoding="async";
+  const title=document.createElement("b"),date=document.createElement("small");
+  title.textContent=photo.stage;date.textContent=photo.date+" "+photo.time;
+  btn.append(img,title,date);
+  btn.onclick=()=>{$("detail").src=img.src;$("caption").textContent=photo.stage;$("viewer").showModal();};
+  box.append(btn);
+ }
+ $("entry").hidden=true;$("result").hidden=false;window.scrollTo(0,0);
+}
+async function slotIdFor(name){
+ const buf=await crypto.subtle.digest("SHA-256",enc.encode(SLOT_PREFIX+name));
+ return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,48);
+}
+async function decryptPayload(raw,id,name){
+ const aad=enc.encode(id+"|"+name);
+ // V3 fast binary format: "V3" + iv(12) + AES-GCM( "GZZP3\0" + u32(metaLen) + metaJson + [u32(len)+bytes]... )
+ if(raw.length>20&&raw[0]===0x56&&raw[1]===0x33){
+  const kBuf=await crypto.subtle.digest("SHA-256",enc.encode("gzzp-portal-v3-key|"+id+"|"+name));
+  const key=await crypto.subtle.importKey("raw",kBuf,{name:"AES-GCM"},false,["decrypt"]);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(2,14),additionalData:aad},key,raw.slice(14)));
+  const dv=new DataView(plain.buffer,plain.byteOffset,plain.byteLength);
+  if(plain.length<10||dec.decode(plain.slice(0,6))!=="GZZP3\0")throw new Error("bad magic");
+  const metaLen=dv.getUint32(6,false);
+  let pos=10+metaLen;
+  const data=JSON.parse(dec.decode(plain.slice(10,pos)));
+  clearUrls();
+  for(const img of (data.images||[])){
+   const n=dv.getUint32(pos,false);pos+=4;
+   const u=URL.createObjectURL(new Blob([plain.slice(pos,pos+n)],{type:img.mime||"image/webp"}));
+   pos+=n;blobUrls.push(u);img.src=u;
+  }
+  return data;
+ }
+ // Legacy V2 fallback
+ const base=await crypto.subtle.importKey("raw",enc.encode(name),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:KEY_SALT,iterations:100000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const body=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12),additionalData:aad},key,raw.slice(12));
+ return JSON.parse(dec.decode(body));
+}
+async function lookup(name){
+ if(loading)return;
+ if(!name){$("message").textContent="请输入姓名";return}
+ const current=++epoch;
+ $("submit").disabled=loading=true;$("submit").textContent="查询中…";$("message").textContent="";
+ try{
+  const id=await slotIdFor(name);
+  if(current!==epoch)return;
+  const res=await fetch("./snapshot/"+id+".bin",{cache:"no-cache",credentials:"same-origin",redirect:"error"});
+  if(current!==epoch)return;
+  if(res.status===404){end("未查到该姓名");return;}
+  if(!res.ok)throw new Error();
+  const raw=new Uint8Array(await res.arrayBuffer());
+  let decoded;
+  try{decoded=await decryptPayload(raw,id,name);}
+  catch{if(current===epoch)end("查询失败，请重试");return;}
+  if(current!==epoch)return;
+  if(decoded.name!==name||decoded.expires<Date.now()){end("资料已过期");return}
+  show(decoded);
+ }catch{if(current===epoch)$("message").textContent="网络异常，请重试";}
+ finally{if(current===epoch){$("submit").disabled=loading=false;$("submit").textContent="查询";}}
+}
+$("lookup").onsubmit=e=>{e.preventDefault();lookup($("studentName").value.trim());};
+$("reveal").onclick=()=>{
+ if($("reveal").textContent==="隐藏"){mask();return}
+ $("password").textContent=active.password;
+ $("reveal").textContent="隐藏";
+ maskTimer=setTimeout(mask,15000);
+};
+$("exit").onclick=()=>end("");
+$("dismiss").onclick=()=>$("viewer").close();
+$("viewer").onclose=()=>{$("detail").removeAttribute("src");};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)mask()});
+window.addEventListener("pagehide",()=>end(""));
+</script>
 </body></html>
