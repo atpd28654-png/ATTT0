@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#084d9a">
+<title>综合素质评价查询</title>
+<link rel="stylesheet" href="query.css"><script src="query.js" defer></script>
+</head>
+<body>
+<header>
+ <div class="wrap brand">
+  <svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none">
+   <path d="M4 16q12-1 20 6 8-7 20-6v21q-12-1-20 5-8-6-20-5Z" fill="white"/>
+   <path d="M24 24v15M9 22q6 0 10 3M29 25l3 3 7-7" stroke="#1557a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M24 17C16 15 16 9 16 6c5 1 8 4 8 11M26 17c0-8 4-12 12-13-2 9-7 12-12 13" fill="#9be2ff"/>
+  </svg>
+  <strong>综合素质评价查询</strong>
+ </div>
+</header>
+<main class="wrap">
+ <section id="entry" class="paper entry-card">
+  <h1>学生信息查询</h1>
+  <form id="lookup" autocomplete="off">
+   <input id="studentName" aria-label="学生姓名" placeholder="请输入姓名" maxlength="64" autocomplete="off" required>
+   <button class="primary" id="submit">查询</button>
+   <div id="message" role="alert"></div>
+  </form>
+ </section>
+ <section id="result" hidden>
+  <div class="paper">
+   <div class="head">
+    <div class="identity"><strong id="person"></strong><b id="state"></b></div>
+    <button id="exit">返回</button>
+   </div>
+   <dl>
+    <div><dt>账号</dt><dd id="username"></dd></div>
+    <div><dt>密码</dt><dd><span id="password"></span> <button id="reveal">查看</button></dd></div>
+   </dl>
+   <div id="modules"></div>
+   <p id="asof" class="meta"></p>
+  </div>
+  <div class="paper">
+   <div class="head"><h2>反馈图</h2><span id="photoCount"></span></div>
+   <div id="photos"></div>
+  </div>
+ </section>
+</main>
+<dialog id="viewer"><div><b id="caption"></b><button id="dismiss">关闭</button></div><img id="detail" alt="反馈图"></dialog>
+</body></html>
